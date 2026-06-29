@@ -1,0 +1,41 @@
+version: '3.9'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: billify-sqlserver
+    environment:
+      SA_PASSWORD: "YourStrong!Passw0rd"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - billify-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: billify-api
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=BillifyDb;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True;
+      - Jwt__Key=Billify_Super_Secret_Key_32chars_Min!
+      - Jwt__Issuer=BillifyApi
+      - Jwt__Audience=BillifyClients
+    depends_on:
+      - sqlserver
+    networks:
+      - billify-network
+
+volumes:
+  sqlserver_data:
+
+networks:
+  billify-network:
+    driver: bridge

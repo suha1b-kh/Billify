@@ -1,0 +1,115 @@
+{
+    "app": {
+        "title": "بيلّيفاي",
+        "subtitle": "منصة الفوترة"
+    },
+    "nav": {
+        "dashboard": "لوحة التحكم",
+        "customers": "العملاء",
+        "services": "الخدمات",
+        "invoices": "الفواتير",
+        "payments": "المدفوعات",
+        "plans": "الخطط",
+        "subscriptions": "الاشتراكات",
+        "settings": "الإعدادات",
+        "logout": "تسجيل الخروج"
+    },
+    "dashboard": {
+        "title": "نظرة عامة",
+        "totalInvoiced": "إجمالي الفواتير",
+        "totalPaid": "إجمالي المحصّل",
+        "outstanding": "المستحق",
+        "mrr": "الإيراد الشهري",
+        "activeCustomers": "العملاء النشطون",
+        "overdueInvoices": "فواتير متأخرة"
+    },
+    "common": {
+        "search": "بحث...",
+        "create": "إنشاء جديد",
+        "id": "المعرف",
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "status": "الحالة",
+        "amount": "المبلغ",
+        "date": "التاريخ",
+        "actions": "الإجراءات",
+        "view": "عرض",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "back": "رجوع",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "loading": "جاري التحميل...",
+        "noData": "لا توجد بيانات",
+        "createdAt": "تاريخ الإنشاء",
+        "price": "السعر",
+        "active": "نشط",
+        "inactive": "غير نشط",
+        "description": "الوصف",
+        "total": "الإجمالي",
+        "details": "التفاصيل"
+    },
+    "customer": {
+        "title": "العملاء",
+        "creditLimit": "الحد الائتماني",
+        "balance": "الرصيد",
+        "createTitle": "إنشاء عميل",
+        "nameLabel": "اسم الشركة",
+        "emailLabel": "البريد الإلكتروني",
+        "creditLimitLabel": "الحد الائتماني"
+    },
+    "service": {
+        "title": "الخدمات",
+        "pricingType": "نوع التسعير",
+        "unitPrice": "سعر الوحدة",
+        "createTitle": "إنشاء خدمة",
+        "nameLabel": "اسم الخدمة",
+        "flat": "سعر ثابت",
+        "usageBased": "حسب الاستخدام"
+    },
+    "invoice": {
+        "title": "الفواتير",
+        "invoiceNumber": "رقم الفاتورة",
+        "customer": "العميل",
+        "issuedDate": "تاريخ الإصدار",
+        "dueDate": "تاريخ الاستحقاق",
+        "totalAmount": "المبلغ الإجمالي",
+        "taxAmount": "الضريبة",
+        "lines": "بنود الفاتورة",
+        "createTitle": "إنشاء فاتورة"
+    },
+    "payment": {
+        "title": "المدفوعات",
+        "invoiceId": "الفاتورة",
+        "method": "طريقة الدفع",
+        "createTitle": "تسجيل دفعة"
+    },
+    "plan": {
+        "title": "الخطط",
+        "monthlyPrice": "السعر الشهري",
+        "maxUsers": "أقصى عدد مستخدمين",
+        "createTitle": "إنشاء خطة"
+    },
+    "subscription": {
+        "title": "الاشتراكات",
+        "plan": "الخطة",
+        "user": "المستخدم",
+        "startDate": "تاريخ البدء",
+        "endDate": "تاريخ الانتهاء",
+        "createTitle": "إنشاء اشتراك"
+    },
+    "auth": {
+        "login": "تسجيل الدخول",
+        "email": "البريد الإلكتروني",
+        "password": "كلمة المرور",
+        "welcome": "مرحباً بك",
+        "subtitle": "سجّل دخولك إلى لوحة الفوترة"
+    },
+    "theme": {
+        "light": "الوضع الفاتح",
+        "dark": "الوضع الداكن"
+    },
+    "lang": {
+        "switch": "English"
+    }
+}

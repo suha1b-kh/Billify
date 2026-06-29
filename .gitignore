@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+logs/
+
+# Node
+node_modules/
+dist/
+
+# IDE
+.idea/
+*.swp
+
+# Environment
+appsettings.Development.json
+.env
+.env.local
+
+# Docs (keep README only)
+*.md
+!README.md
+
+# Claude
+.claude/

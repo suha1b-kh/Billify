@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Billify Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface2: #232733;
+            --border: #2d3141;
+            --primary: #6c63ff;
+            --primary-hover: #7b73ff;
+            --accent: #00d4aa;
+            --text: #e4e6f0;
+            --text2: #9499b3;
+            --danger: #ff4d6a;
+            --warn: #ffb84d;
+            --success: #00d4aa;
+            --sidebar-w: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── Sidebar ─────────────────────────────────────── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -.5px;
+        }
+
+        .sidebar-brand .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 8px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 16px 8px 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text2);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all .15s;
+        }
+
+        .nav-item:hover {
+            background: var(--surface2);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: rgba(108, 99, 255, .12);
+            color: var(--primary);
+        }
+
+        .nav-item .material-icons-outlined {
+            font-size: 20px;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text2);
+        }
+
+        /* ── Main ─────────────────────────────────────────── */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 32px 40px;
+            max-width: 1200px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .page-sub {
+            font-size: 14px;
+            color: var(--text2);
+            margin-bottom: 28px;
+        }
+
+        /* ── Cards ────────────────────────────────────────── */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: var(--text2);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .card-value.green {
+            color: var(--success);
+        }
+
+        .card-value.purple {
+            color: var(--primary);
+        }
+
+        .card-value.warn {
+            color: var(--warn);
+        }
+
+        .card-value.danger {
+            color: var(--danger);
+        }
+
+        /* ── Table ────────────────────────────────────────── */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 22px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 22px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, .02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: rgba(0, 212, 170, .12);
+            color: var(--success);
+        }
+
+        .badge-warn {
+            background: rgba(255, 184, 77, .12);
+            color: var(--warn);
+        }
+
+        .badge-danger {
+            background: rgba(255, 77, 106, .12);
+            color: var(--danger);
+        }
+
+        .badge-purple {
+            background: rgba(108, 99, 255, .12);
+            color: var(--primary);
+        }
+
+        .badge-gray {
+            background: rgba(148, 153, 179, .12);
+            color: var(--text2);
+        }
+
+        /* ── Forms ────────────────────────────────────────── */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 28px;
+            max-width: 560px;
+        }
+
+        .form-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border .15s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all .15s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text2);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text2);
+            color: var(--text);
+        }
+
+        .msg {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .msg-ok {
+            background: rgba(0, 212, 170, .08);
+            color: var(--success);
+            border: 1px solid rgba(0, 212, 170, .2);
+        }
+
+        .msg-err {
+            background: rgba(255, 77, 106, .08);
+            color: var(--danger);
+            border: 1px solid rgba(255, 77, 106, .2);
+        }
+
+        /* ── Realtime Feed ────────────────────────────────── */
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 14px 18px;
+            background: var(--surface2);
+            border-radius: 10px;
+            animation: fadeIn .3s ease;
+        }
+
+        .feed-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .feed-dot.created {
+            background: var(--primary);
+        }
+
+        .feed-dot.paid {
+            background: var(--success);
+        }
+
+        .feed-dot.update {
+            background: var(--warn);
+        }
+
+        .feed-text {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .feed-time {
+            font-size: 11px;
+            color: var(--text2);
+            margin-top: 2px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .conn-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .conn-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .conn-dot.on {
+            background: var(--success);
+        }
+
+        .conn-dot.off {
+            background: var(--danger);
+        }
+
+        /* ── Lines builder ───────────────────────────────── */
+        .line-row {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 10px;
+        }
+
+        .line-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .line-row .btn {
+            align-self: end;
+            height: 40px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text2);
+        }
+
+        /* ── Login overlay ───────────────────────────────── */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .login-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            width: 400px;
+        }
+
+        .login-box h2 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .login-box p {
+            font-size: 13px;
+            color: var(--text2);
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ════════ LOGIN ════════ -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+                <div class="dot" style="width:10px;height:10px;border-radius:50%;background:var(--primary)"></div><span
+                    style="font-size:18px;font-weight:700">Billify</span>
+            </div>
+            <h2>Sign In</h2>
+            <p>Enter your credentials to access the admin panel.</p>
+            <div id="loginMsg"></div>
+            <div class="form-group"><label>Email</label><input id="loginEmail" type="email"
+                    placeholder="admin@example.com" /></div>
+            <div class="form-group"><label>Password</label><input id="loginPass" type="password"
+                    placeholder="••••••••" /></div>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="doLogin()">Sign In</button>
+            <div style="text-align:center;margin-top:16px">
+                <button class="btn btn-outline btn-sm" onclick="showRegister()">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ REGISTER ════════ -->
+    <div id="registerOverlay" class="login-overlay hidden">
+        <div class="login-box">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+                <div class="dot" style="width:10px;height:10px;border-radius:50%;background:var(--primary)"></div><span
+                    style="font-size:18px;font-weight:700">Billify</span>
+            </div>
+            <h2>Create Account</h2>
+            <p>Register a new account (creates a new tenant).</p>
+            <div id="regMsg"></div>
+            <div class="form-group"><label>Full Name</label><input id="regName" placeholder="John Doe" /></div>
+            <div class="form-group"><label>Email</label><input id="regEmail" type="email"
+                    placeholder="admin@example.com" /></div>
+            <div class="form-group"><label>Password</label><input id="regPass" type="password" placeholder="••••••••" />
+            </div>
+            <div class="form-group"><label>Role</label><select id="regRole">
+                    <option>Admin</option>
+                    <option>Member</option>
+                </select></div>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="doRegister()">Register</button>
+            <div style="text-align:center;margin-top:16px">
+                <button class="btn btn-outline btn-sm" onclick="showLogin()">Back to Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ SIDEBAR ════════ -->
+    <aside class="sidebar" id="sidebar" style="display:none">
+        <div class="sidebar-brand">
+            <div class="dot"></div>Billify
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <div class="nav-item active" data-page="dashboard"><span
+                    class="material-icons-outlined">dashboard</span>Dashboard</div>
+            <div class="nav-item" data-page="realtime"><span class="material-icons-outlined">bolt</span>Real-Time</div>
+
+            <div class="nav-section">Billing</div>
+            <div class="nav-item" data-page="customers"><span class="material-icons-outlined">people</span>Customers
+            </div>
+            <div class="nav-item" data-page="services"><span class="material-icons-outlined">inventory_2</span>Services
+            </div>
+            <div class="nav-item" data-page="invoices"><span class="material-icons-outlined">receipt_long</span>Invoices
+            </div>
+            <div class="nav-item" data-page="payments"><span class="material-icons-outlined">payments</span>Payments
+            </div>
+
+            <div class="nav-section">Subscriptions</div>
+            <div class="nav-item" data-page="plans"><span class="material-icons-outlined">view_list</span>Plans</div>
+            <div class="nav-item" data-page="subscriptions"><span
+                    class="material-icons-outlined">autorenew</span>Subscriptions</div>
+        </nav>
+        <div class="sidebar-footer">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <span id="userEmail" style="font-size:12px;color:var(--text2)"></span>
+                <button class="btn btn-outline btn-sm" onclick="doLogout()">Logout</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ════════ MAIN CONTENT ════════ -->
+    <main class="main" id="mainContent" style="display:none">
+
+        <!-- ── DASHBOARD ── -->
+        <div id="page-dashboard" class="page">
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-sub">Overview of your billing metrics — updates in real-time.</p>
+            <div class="cards" id="dashboardCards">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+
+        <!-- ── REALTIME ── -->
+        <div id="page-realtime" class="page hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <h1 class="page-title">Real-Time Events</h1>
+                <div class="conn-status">
+                    <div class="conn-dot" id="connDot"></div><span id="connLabel">Disconnected</span>
+                </div>
+            </div>
+            <p class="page-sub">Live event feed via SignalR — no polling.</p>
+            <div class="feed" id="eventFeed">
+                <div style="text-align:center;padding:40px;color:var(--text2)">Waiting for events...</div>
+            </div>
+        </div>
+
+        <!-- ── CUSTOMERS ── -->
+        <div id="page-customers" class="page hidden">
+            <h1 class="page-title">Customer Accounts</h1>
+            <p class="page-sub">Manage billable customers within your tenant.</p>
+            <div class="form-card">
+                <h3>Create Customer</h3>
+                <div id="custMsg"></div>
+                <div class="form-group"><label>Name</label><input id="custName" placeholder="Acme Corp" /></div>
+                <div class="form-group"><label>Email</label><input id="custEmail" type="email"
+                        placeholder="billing@acme.com" /></div>
+                <div class="form-group"><label>Credit Limit</label><input id="custLimit" type="number" value="10000" />
+                </div>
+                <button class="btn btn-primary" onclick="createCustomer()">Create Customer</button>
+            </div>
+            <div class="table-wrap">
+                <div class="table-header">
+                    <h3>All Customers</h3><button class="btn btn-outline btn-sm"
+                        onclick="loadCustomers()">Refresh</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Credit Limit</th>
+                            <th>Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="custTable">
+                        <tr>
+                            <td colspan="6" class="loading">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── SERVICES ── -->
+        <div id="page-services" class="page hidden">
+            <h1 class="page-title">Services</h1>
+            <p class="page-sub">Define billable offerings for invoices.</p>
+            <div class="form-card">
+                <h3>Create Service</h3>
+                <div id="svcMsg"></div>
+                <div class="form-group"><label>Name</label><input id="svcName" placeholder="Cloud Hosting" /></div>
+                <div class="form-group"><label>Pricing Type</label><select id="svcType">
+                        <option value="Flat">Flat</option>
+                        <option value="UsageBased">Usage Based</option>
+                    </select></div>
+                <div class="form-group"><label>Unit Price</label><input id="svcPrice" type="number" step="0.01"
+                        value="99.00" /></div>
+                <button class="btn btn-primary" onclick="createService()">Create Service</button>
+            </div>
+            <div class="table-wrap">
+                <div class="table-header">
+                    <h3>All Services</h3><button class="btn btn-outline btn-sm"
+                        onclick="loadServices()">Refresh</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Unit Price</th>
+                            <th>Active</th>
+                        </tr>
+                    </thead>
+                    <tbody id="svcTable">
+                        <tr>
+                            <td colspan="5" class="loading">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── INVOICES ── -->
+        <div id="page-invoices" class="page hidden">
+            <h1 class="page-title">Invoices</h1>
+            <p class="page-sub">Create and view financial claims against customers.</p>
+            <div class="form-card" style="max-width:700px">
+                <h3>Create Invoice</h3>
+                <div id="invMsg"></div>
+                <div class="form-group"><label>Customer Account ID</label><input id="invCustId" type="number"
+                        placeholder="1" /></div>
+                <div class="form-group"><label>Due Date</label><input id="invDue" type="date" /></div>
+                <div class="form-group"><label>Tax Rate (0-1)</label><input id="invTax" type="number" step="0.01"
+                        value="0.10" /></div>
+                <div class="form-group"><label>Invoice Lines</label></div>
+                <div id="invLines">
+                    <div class="line-row">
+                        <div class="form-group"><label>Service ID</label><input class="line-svc" type="number"
+                                placeholder="1" /></div>
+                        <div class="form-group"><label>Qty</label><input class="line-qty" type="number" value="1" />
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="this.closest('.line-row').remove()">✕</button>
+                    </div>
+                </div>
+                <button class="btn btn-outline btn-sm" style="margin-bottom:16px" onclick="addInvLine()">+ Add
+                    Line</button><br />
+                <button class="btn btn-primary" onclick="createInvoice()">Create Invoice</button>
+            </div>
+            <div class="table-wrap">
+                <div class="table-header">
+                    <h3>All Invoices</h3><button class="btn btn-outline btn-sm"
+                        onclick="loadInvoices()">Refresh</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Number</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Tax</th>
+                            <th>Due</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invTable">
+                        <tr>
+                            <td colspan="7" class="loading">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── PAYMENTS ── -->
+        <div id="page-payments" class="page hidden">
+            <h1 class="page-title">Payments</h1>
+            <p class="page-sub">Process payments against invoices.</p>
+            <div class="form-card">
+                <h3>Pay Invoice</h3>
+                <div id="payMsg"></div>
+                <div class="form-group"><label>Invoice ID</label><input id="payInvId" type="number" placeholder="1" />
+                </div>
+                <div class="form-group"><label>Amount</label><input id="payAmt" type="number" step="0.01"
+                        placeholder="100.00" /></div>
+                <div class="form-group"><label>Provider / Method</label><input id="payProvider" value="CreditCard" />
+                </div>
+                <button class="btn btn-primary" onclick="payInvoice()">Pay Invoice</button>
+            </div>
+        </div>
+
+        <!-- ── PLANS ── -->
+        <div id="page-plans" class="page hidden">
+            <h1 class="page-title">Plans</h1>
+            <p class="page-sub">Define subscription plans for your SaaS billing.</p>
+            <div class="form-card">
+                <h3>Create Plan</h3>
+                <div id="planMsg"></div>
+                <div class="form-group"><label>Name</label><input id="planName" placeholder="Pro Plan" /></div>
+                <div class="form-group"><label>Description</label><input id="planDesc" placeholder="Full access plan" />
+                </div>
+                <div class="form-group"><label>Monthly Price</label><input id="planPrice" type="number" step="0.01"
+                        value="49.00" /></div>
+                <div class="form-group"><label>Max Users</label><input id="planMax" type="number" value="10" /></div>
+                <button class="btn btn-primary" onclick="createPlan()">Create Plan</button>
+            </div>
+        </div>
+
+        <!-- ── SUBSCRIPTIONS ── -->
+        <div id="page-subscriptions" class="page hidden">
+            <h1 class="page-title">Subscriptions</h1>
+            <p class="page-sub">Manage customer subscriptions to plans.</p>
+            <div class="form-card">
+                <h3>Create Subscription</h3>
+                <div id="subMsg"></div>
+                <div class="form-group"><label>Plan ID</label><input id="subPlan" type="number" placeholder="1" /></div>
+                <div class="form-group"><label>User ID</label><input id="subUser" type="number" placeholder="1" /></div>
+                <div class="form-group"><label>Start Date</label><input id="subStart" type="date" /></div>
+                <button class="btn btn-primary" onclick="createSubscription()">Create Subscription</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /* ═══════════════════════════════════════════════════════════════
+           CONFIG & STATE
+           ═══════════════════════════════════════════════════════════════ */
+        const API = window.location.origin + '/api';
+        let TOKEN = localStorage.getItem('billify_token') || '';
+        let hubConnection = null;
+        const feedEvents = [];
+
+        /* ═══════════════════════════════════════════════════════════════
+           HELPERS
+           ═══════════════════════════════════════════════════════════════ */
+        function headers() { return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` }; }
+
+        async function api(method, path, body) {
+            const opts = { method, headers: headers() };
+            if (body) opts.body = JSON.stringify(body);
+            const res = await fetch(`${API}${path}`, opts);
+            if (!res.ok) {
+                const text = await res.text();
+                throw new Error(text || `HTTP ${res.status}`);
+            }
+            const ct = res.headers.get('content-type');
+            if (ct && ct.includes('json')) return res.json();
+            return null;
+        }
+
+        function $(id) { return document.getElementById(id); }
+        function showMsg(id, msg, ok) { $(id).innerHTML = `<div class="msg ${ok ? 'msg-ok' : 'msg-err'}">${msg}</div>`; setTimeout(() => $(id).innerHTML = '', 4000); }
+        function money(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function badgeClass(status) { const s = (status || '').toLowerCase(); if (['active', 'paid', 'completed', 'true'].includes(s)) return 'badge-green'; if (['overdue', 'pastdue'].includes(s)) return 'badge-danger'; if (['suspended', 'failed', 'cancelled'].includes(s)) return 'badge-danger'; if (['draft', 'pending'].includes(s)) return 'badge-warn'; if (['issued'].includes(s)) return 'badge-purple'; return 'badge-gray'; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           AUTH
+           ═══════════════════════════════════════════════════════════════ */
+        function showLogin() { $('loginOverlay').classList.remove('hidden'); $('registerOverlay').classList.add('hidden'); }
+        function showRegister() { $('loginOverlay').classList.add('hidden'); $('registerOverlay').classList.remove('hidden'); }
+
+        async function doLogin() {
+            try {
+                const data = await api('POST', '/auth/login', { email: $('loginEmail').value, password: $('loginPass').value });
+                TOKEN = data.token;
+                localStorage.setItem('billify_token', TOKEN);
+                enterApp(data.email);
+            } catch (e) { showMsg('loginMsg', e.message, false); }
+        }
+
+        async function doRegister() {
+            try {
+                await api('POST', '/auth/register', { email: $('regEmail').value, password: $('regPass').value, fullName: $('regName').value, role: $('regRole').value });
+                showMsg('regMsg', 'Account created! Now sign in.', true);
+                setTimeout(showLogin, 1500);
+            } catch (e) { showMsg('regMsg', e.message, false); }
+        }
+
+        function doLogout() { TOKEN = ''; localStorage.removeItem('billify_token'); location.reload(); }
+
+        function enterApp(email) {
+            $('loginOverlay').classList.add('hidden');
+            $('registerOverlay').classList.add('hidden');
+            $('sidebar').style.display = 'flex';
+            $('mainContent').style.display = 'block';
+            $('userEmail').textContent = email || '';
+            // set default dates
+            const future = new Date(); future.setDate(future.getDate() + 30);
+            $('invDue').value = future.toISOString().slice(0, 10);
+            $('subStart').value = new Date().toISOString().slice(0, 10);
+            loadDashboard();
+            connectSignalR();
+        }
+
+        // Auto-login if token exists
+        if (TOKEN) {
+            // decode email from JWT
+            try { const p = JSON.parse(atob(TOKEN.split('.')[1])); enterApp(p.email || ''); } catch { doLogout(); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           NAVIGATION
+           ═══════════════════════════════════════════════════════════════ */
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+                const page = item.dataset.page;
+                document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+                $('page-' + page).classList.remove('hidden');
+                // auto-load data
+                if (page === 'dashboard') loadDashboard();
+                if (page === 'customers') loadCustomers();
+                if (page === 'services') loadServices();
+                if (page === 'invoices') loadInvoices();
+            });
+        });
+
+        /* ═══════════════════════════════════════════════════════════════
+           DASHBOARD
+           ═══════════════════════════════════════════════════════════════ */
+        async function loadDashboard() {
+            try {
+                const d = await api('GET', '/dashboard');
+                $('dashboardCards').innerHTML = `
+      <div class="card"><div class="card-label">Total Invoiced</div><div class="card-value purple">${money(d.totalInvoiced)}</div></div>
+      <div class="card"><div class="card-label">Total Paid</div><div class="card-value green">${money(d.totalPaid)}</div></div>
+      <div class="card"><div class="card-label">Outstanding</div><div class="card-value warn">${money(d.outstandingBalance)}</div></div>
+      <div class="card"><div class="card-label">MRR</div><div class="card-value purple">${money(d.monthlyRecurringRevenue)}</div></div>
+      <div class="card"><div class="card-label">Active Customers</div><div class="card-value">${d.activeCustomers}</div></div>
+      <div class="card"><div class="card-label">Overdue Invoices</div><div class="card-value danger">${d.overdueInvoices}</div></div>
+    `;
+            } catch (e) { $('dashboardCards').innerHTML = `<div class="msg msg-err">${e.message}</div>`; }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           CUSTOMERS
+           ═══════════════════════════════════════════════════════════════ */
+        async function loadCustomers() {
+            try {
+                const list = await api('GET', '/customeraccounts');
+                $('custTable').innerHTML = list.length ? list.map(c => `<tr>
+      <td>${c.id}</td><td>${c.name}</td><td>${c.email}</td>
+      <td><span class="badge ${badgeClass(c.status)}">${c.status}</span></td>
+      <td>${money(c.creditLimit)}</td><td>${money(c.balance)}</td>
+    </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text2)">No customers yet</td></tr>';
+            } catch (e) { $('custTable').innerHTML = `<tr><td colspan="6" class="msg-err">${e.message}</td></tr>`; }
+        }
+
+        async function createCustomer() {
+            try {
+                await api('POST', '/customeraccounts', { name: $('custName').value, email: $('custEmail').value, creditLimit: +$('custLimit').value });
+                showMsg('custMsg', 'Customer created!', true);
+                $('custName').value = ''; $('custEmail').value = '';
+                loadCustomers();
+            } catch (e) { showMsg('custMsg', e.message, false); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SERVICES
+           ═══════════════════════════════════════════════════════════════ */
+        async function loadServices() {
+            try {
+                const list = await api('GET', '/services');
+                $('svcTable').innerHTML = list.length ? list.map(s => `<tr>
+      <td>${s.id}</td><td>${s.name}</td>
+      <td><span class="badge badge-purple">${s.pricingType}</span></td>
+      <td>${money(s.unitPrice)}</td>
+      <td><span class="badge ${s.isActive ? 'badge-green' : 'badge-gray'}">${s.isActive}</span></td>
+    </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text2)">No services yet</td></tr>';
+            } catch (e) { $('svcTable').innerHTML = `<tr><td colspan="5" class="msg-err">${e.message}</td></tr>`; }
+        }
+
+        async function createService() {
+            try {
+                await api('POST', '/services', { name: $('svcName').value, pricingType: $('svcType').value, unitPrice: +$('svcPrice').value });
+                showMsg('svcMsg', 'Service created!', true);
+                $('svcName').value = '';
+                loadServices();
+            } catch (e) { showMsg('svcMsg', e.message, false); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           INVOICES
+           ═══════════════════════════════════════════════════════════════ */
+        function addInvLine() {
+            const div = document.createElement('div'); div.className = 'line-row';
+            div.innerHTML = `<div class="form-group"><label>Service ID</label><input class="line-svc" type="number" placeholder="1" /></div>
+    <div class="form-group"><label>Qty</label><input class="line-qty" type="number" value="1" /></div>
+    <button class="btn btn-outline btn-sm" onclick="this.closest('.line-row').remove()">✕</button>`;
+            $('invLines').appendChild(div);
+        }
+
+        async function loadInvoices() {
+            try {
+                const list = await api('GET', '/invoices');
+                $('invTable').innerHTML = list.length ? list.map(i => `<tr>
+      <td>${i.id}</td><td>${i.invoiceNumber}</td><td>${i.customerName || i.customerAccountId}</td>
+      <td>${money(i.totalAmount)}</td><td>${money(i.taxAmount)}</td>
+      <td>${new Date(i.dueDate).toLocaleDateString()}</td>
+      <td><span class="badge ${badgeClass(i.status)}">${i.status}</span></td>
+    </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text2)">No invoices yet</td></tr>';
+            } catch (e) { $('invTable').innerHTML = `<tr><td colspan="7" class="msg-err">${e.message}</td></tr>`; }
+        }
+
+        async function createInvoice() {
+            const lines = [...document.querySelectorAll('#invLines .line-row')].map(r => ({
+                serviceId: +r.querySelector('.line-svc').value,
+                quantity: +r.querySelector('.line-qty').value
+            })).filter(l => l.serviceId > 0 && l.quantity > 0);
+            try {
+                await api('POST', '/invoices', {
+                    customerAccountId: +$('invCustId').value,
+                    lines,
+                    dueDate: $('invDue').value,
+                    taxRate: +$('invTax').value
+                });
+                showMsg('invMsg', 'Invoice created!', true);
+                loadInvoices();
+                loadDashboard();
+            } catch (e) { showMsg('invMsg', e.message, false); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           PAYMENTS
+           ═══════════════════════════════════════════════════════════════ */
+        async function payInvoice() {
+            try {
+                await api('POST', '/payments', {
+                    invoiceId: +$('payInvId').value,
+                    amount: +$('payAmt').value,
+                    idempotencyKey: crypto.randomUUID(),
+                    provider: $('payProvider').value
+                });
+                showMsg('payMsg', 'Payment processed!', true);
+                loadDashboard();
+            } catch (e) { showMsg('payMsg', e.message, false); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           PLANS
+           ═══════════════════════════════════════════════════════════════ */
+        async function createPlan() {
+            try {
+                await api('POST', '/plans', { name: $('planName').value, description: $('planDesc').value, monthlyPrice: +$('planPrice').value, maxUsers: +$('planMax').value });
+                showMsg('planMsg', 'Plan created!', true);
+                $('planName').value = ''; $('planDesc').value = '';
+            } catch (e) { showMsg('planMsg', e.message, false); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SUBSCRIPTIONS
+           ═══════════════════════════════════════════════════════════════ */
+        async function createSubscription() {
+            try {
+                await api('POST', '/subscriptions', { planId: +$('subPlan').value, userId: +$('subUser').value, startDate: $('subStart').value });
+                showMsg('subMsg', 'Subscription created!', true);
+            } catch (e) { showMsg('subMsg', e.message, false); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SIGNALR – REAL-TIME
+           ═══════════════════════════════════════════════════════════════ */
+        function connectSignalR() {
+            if (hubConnection) return;
+            hubConnection = new signalR.HubConnectionBuilder()
+                .withUrl('/hubs/revenue?access_token=' + TOKEN)
+                .withAutomaticReconnect([0, 2000, 5000, 10000])
+                .build();
+
+            const events = ['InvoiceCreated', 'InvoicePaid', 'DashboardUpdated', 'CustomerBalanceUpdated', 'CustomerCreated', 'ServiceCreated', 'InvoiceGenerated', 'SubscriptionCreated'];
+            events.forEach(evt => {
+                hubConnection.on(evt, data => {
+                    addFeedEvent(evt, data);
+                    // auto-refresh dashboard on any billing event
+                    loadDashboard();
+                    // auto-refresh relevant tables
+                    if (evt === 'CustomerCreated' || evt === 'CustomerBalanceUpdated') loadCustomers();
+                    if (evt === 'ServiceCreated') loadServices();
+                    if (evt === 'InvoiceCreated' || evt === 'InvoicePaid') { loadInvoices(); loadCustomers(); }
+                });
+            });
+
+            hubConnection.onclose(() => updateConnStatus(false));
+            hubConnection.onreconnecting(() => updateConnStatus(false));
+            hubConnection.onreconnected(() => updateConnStatus(true));
+
+            hubConnection.start()
+                .then(() => { updateConnStatus(true); console.log('SignalR connected!'); })
+                .catch(err => { console.error('SignalR error:', err); updateConnStatus(false); });
+        }
+
+        function updateConnStatus(on) {
+            $('connDot').className = 'conn-dot ' + (on ? 'on' : 'off');
+            $('connLabel').textContent = on ? 'Connected' : 'Disconnected';
+        }
+
+        function addFeedEvent(eventType, data) {
+            let parsed = data;
+            if (typeof data === 'string') try { parsed = JSON.parse(data); } catch { }
+            const dotClass = eventType.includes('Paid') ? 'paid' : eventType.includes('Created') ? 'created' : 'update';
+            const item = { eventType, data: parsed, time: new Date(), dotClass };
+            feedEvents.unshift(item);
+            if (feedEvents.length > 50) feedEvents.pop();
+            renderFeed();
+        }
+
+        function renderFeed() {
+            $('eventFeed').innerHTML = feedEvents.map(e => `
+    <div class="feed-item">
+      <div class="feed-dot ${e.dotClass}"></div>
+      <div>
+        <div class="feed-text"><strong>${e.eventType}</strong> — ${typeof e.data === 'object' ? JSON.stringify(e.data) : e.data}</div>
+        <div class="feed-time">${e.time.toLocaleTimeString()}</div>
+      </div>
+    </div>
+  `).join('');
+        }
+    </script>
+</body>
+
+</html>

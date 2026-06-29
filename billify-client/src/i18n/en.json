@@ -1,0 +1,115 @@
+{
+    "app": {
+        "title": "Billify",
+        "subtitle": "Billing Platform"
+    },
+    "nav": {
+        "dashboard": "Dashboard",
+        "customers": "Customers",
+        "services": "Services",
+        "invoices": "Invoices",
+        "payments": "Payments",
+        "plans": "Plans",
+        "subscriptions": "Subscriptions",
+        "settings": "Settings",
+        "logout": "Logout"
+    },
+    "dashboard": {
+        "title": "Dashboard Overview",
+        "totalInvoiced": "Total Invoiced",
+        "totalPaid": "Total Collected",
+        "outstanding": "Outstanding",
+        "mrr": "Monthly Revenue",
+        "activeCustomers": "Active Customers",
+        "overdueInvoices": "Overdue Invoices"
+    },
+    "common": {
+        "search": "Search...",
+        "create": "Create New",
+        "id": "ID",
+        "name": "Name",
+        "email": "Email",
+        "status": "Status",
+        "amount": "Amount",
+        "date": "Date",
+        "actions": "Actions",
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "back": "Back",
+        "save": "Save",
+        "cancel": "Cancel",
+        "loading": "Loading...",
+        "noData": "No data available",
+        "createdAt": "Created At",
+        "price": "Price",
+        "active": "Active",
+        "inactive": "Inactive",
+        "description": "Description",
+        "total": "Total",
+        "details": "Details"
+    },
+    "customer": {
+        "title": "Customers",
+        "creditLimit": "Credit Limit",
+        "balance": "Balance",
+        "createTitle": "Create Customer",
+        "nameLabel": "Company Name",
+        "emailLabel": "Email Address",
+        "creditLimitLabel": "Credit Limit"
+    },
+    "service": {
+        "title": "Services",
+        "pricingType": "Pricing Type",
+        "unitPrice": "Unit Price",
+        "createTitle": "Create Service",
+        "nameLabel": "Service Name",
+        "flat": "Flat Rate",
+        "usageBased": "Usage Based"
+    },
+    "invoice": {
+        "title": "Invoices",
+        "invoiceNumber": "Invoice #",
+        "customer": "Customer",
+        "issuedDate": "Issued Date",
+        "dueDate": "Due Date",
+        "totalAmount": "Total Amount",
+        "taxAmount": "Tax",
+        "lines": "Line Items",
+        "createTitle": "Create Invoice"
+    },
+    "payment": {
+        "title": "Payments",
+        "invoiceId": "Invoice",
+        "method": "Method",
+        "createTitle": "Record Payment"
+    },
+    "plan": {
+        "title": "Plans",
+        "monthlyPrice": "Monthly Price",
+        "maxUsers": "Max Users",
+        "createTitle": "Create Plan"
+    },
+    "subscription": {
+        "title": "Subscriptions",
+        "plan": "Plan",
+        "user": "User",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "createTitle": "Create Subscription"
+    },
+    "auth": {
+        "login": "Sign In",
+        "email": "Email Address",
+        "password": "Password",
+        "welcome": "Welcome Back",
+        "subtitle": "Sign in to your billing dashboard"
+    },
+    "theme": {
+        "light": "Light Mode",
+        "dark": "Dark Mode"
+    },
+    "lang": {
+        "switch": "العربية"
+    }
+}

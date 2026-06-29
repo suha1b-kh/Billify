@@ -1,0 +1,10 @@
+**/.vs
+**/bin
+**/obj
+**/node_modules
+**/.git
+**/logs
+billify-client
+.dockerignore
+docker-compose.yml
+*.md
