@@ -7,6 +7,7 @@ import StatusBadge from '../../components/StatusBadge';
 import FormDialog from '../../components/FormDialog';
 import { paymentApi, invoiceApi } from '../../api/client';
 import { useNotification } from '../../context/NotificationContext';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
 
 export default function PaymentList() {
     const { t } = useTranslation();
@@ -29,6 +30,8 @@ export default function PaymentList() {
     }, [showError]);
 
     useEffect(load, [load]);
+
+    useRealtimeEvent('InvoicePaid', load);
 
     const handleOpenDialog = async () => {
         try {

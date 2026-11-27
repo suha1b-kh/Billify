@@ -9,6 +9,7 @@ import rtlPlugin from 'stylis-plugin-rtl';
 import getTheme from './theme/theme';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { RealtimeProvider } from './context/RealtimeContext';
 import Layout from './components/Layout/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -88,11 +89,13 @@ export default function App() {
             <ThemeProvider theme={theme}>
                 <CssBaseline />
                 <AuthProvider>
-                    <NotificationProvider>
-                        <BrowserRouter>
-                            <AppRoutes mode={mode} toggleMode={toggleMode} lang={lang} toggleLang={toggleLang} />
-                        </BrowserRouter>
-                    </NotificationProvider>
+                    <RealtimeProvider>
+                        <NotificationProvider>
+                            <BrowserRouter>
+                                <AppRoutes mode={mode} toggleMode={toggleMode} lang={lang} toggleLang={toggleLang} />
+                            </BrowserRouter>
+                        </NotificationProvider>
+                    </RealtimeProvider>
                 </AuthProvider>
             </ThemeProvider>
         </CacheProvider>

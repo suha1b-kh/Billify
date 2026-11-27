@@ -4,6 +4,7 @@ import DataTable from '../../components/DataTable';
 import StatusBadge from '../../components/StatusBadge';
 import FormDialog from '../../components/FormDialog';
 import { customerApi } from '../../api/client';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
 
 export default function CustomerList() {
     const { t } = useTranslation();
@@ -16,6 +17,9 @@ export default function CustomerList() {
         customerApi.getAll().then((res) => setRows(res.body || [])).catch(console.error).finally(() => setLoading(false));
     };
     useEffect(load, []);
+
+    useRealtimeEvent('CustomerCreated', load);
+    useRealtimeEvent('CustomerBalanceUpdated', load);
 
     const columns = [
         { field: 'id', headerName: t('common.id'), width: 80 },

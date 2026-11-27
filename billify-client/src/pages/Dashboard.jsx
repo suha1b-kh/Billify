@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Grid, Box, Typography, Paper } from '@mui/material';
 import { Receipt, AttachMoney, AccountBalance, TrendingUp, People, Warning } from '@mui/icons-material';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import MetricCard from '../components/MetricCard';
 import { dashboardApi } from '../api/client';
+import { useRealtimeEvent } from '../context/RealtimeContext';
 
 const mockChart = [
     { month: 'Jan', revenue: 4200 }, { month: 'Feb', revenue: 5800 }, { month: 'Mar', revenue: 4900 },
@@ -15,9 +16,14 @@ export default function Dashboard() {
     const { t } = useTranslation();
     const [stats, setStats] = useState(null);
 
-    useEffect(() => {
+    const load = useCallback(() => {
         dashboardApi.getStats().then((res) => setStats(res.body)).catch(console.error);
     }, []);
+
+    useEffect(load, [load]);
+
+    // Any invoice/payment/customer change in this tenant refreshes the metrics.
+    useRealtimeEvent('DashboardUpdated', load);
 
     const cards = [
         { title: t('dashboard.totalInvoiced'), value: stats?.totalInvoiced, icon: Receipt, color: 'blue', prefix: '$' },
