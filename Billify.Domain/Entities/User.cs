@@ -24,4 +24,17 @@ public class User : BaseEntity
             UpdatedAt = DateTime.UtcNow
         };
     }
+
+    /// <summary>
+    /// Replaces the stored password hash. Used when upgrading a legacy
+    /// plaintext credential to a real hash on successful login.
+    /// </summary>
+    public void SetPasswordHash(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+            throw new ArgumentException("Password hash must not be empty.", nameof(passwordHash));
+
+        PasswordHash = passwordHash;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

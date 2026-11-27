@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Billify.Application.Common.Exceptions;
 using Billify.Application.Common.Interfaces;
@@ -43,7 +44,7 @@ public class AuthController : ControllerBase
             ?? _tenants.FirstOrDefault(t => t.IsActive)?.Id
             ?? throw new BusinessException(new AppError("TENANT_NOT_CONFIGURED", "No active tenant configured.", "لا يوجد مستأجر نشط مُهيأ."));
 
-        var passwordHash = request.Password;
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
         var user = Billify.Domain.Entities.User.Create(tenantId, request.Email, passwordHash, request.FullName, request.Role ?? "Member");
         await _context.Users.AddAsync(user, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
@@ -58,12 +59,51 @@ public class AuthController : ControllerBase
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(u => u.Email == request.Email, cancellationToken);
 
-        if (user == null)
+        // Same error for "no such user" and "wrong password" so the response
+        // cannot be used to enumerate which email addresses are registered.
+        if (user == null || !await VerifyPasswordAsync(user, request.Password, cancellationToken))
             throw new BusinessException(UserErrors.InvalidCredentials, 401);
 
         var token = GenerateJwt(user);
         return Ok(ApiResponse<object>.Success(new { token, user.Id, user.Email, user.TenantId, user.Role }));
     }
+
+    /// <summary>
+    /// Verifies a submitted password against the stored hash.
+    ///
+    /// Accounts created before password hashing was introduced hold the
+    /// password verbatim in PasswordHash. Those are verified by comparison and
+    /// then transparently upgraded to a BCrypt hash, so existing users are not
+    /// locked out. Once every account has been migrated this fallback, and the
+    /// LooksLikeBCryptHash check, can be deleted.
+    /// </summary>
+    private async Task<bool> VerifyPasswordAsync(
+        Billify.Domain.Entities.User user,
+        string submittedPassword,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(submittedPassword) || string.IsNullOrEmpty(user.PasswordHash))
+            return false;
+
+        if (LooksLikeBCryptHash(user.PasswordHash))
+            return BCrypt.Net.BCrypt.Verify(submittedPassword, user.PasswordHash);
+
+        // Legacy plaintext credential. Fixed-time comparison so the check does
+        // not leak how many leading characters matched.
+        var stored = Encoding.UTF8.GetBytes(user.PasswordHash);
+        var submitted = Encoding.UTF8.GetBytes(submittedPassword);
+        if (!CryptographicOperations.FixedTimeEquals(stored, submitted))
+            return false;
+
+        user.SetPasswordHash(BCrypt.Net.BCrypt.HashPassword(submittedPassword));
+        await _context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private static bool LooksLikeBCryptHash(string value) =>
+        value.StartsWith("$2a$", StringComparison.Ordinal) ||
+        value.StartsWith("$2b$", StringComparison.Ordinal) ||
+        value.StartsWith("$2y$", StringComparison.Ordinal);
 
     private string GenerateJwt(Billify.Domain.Entities.User user)
     {

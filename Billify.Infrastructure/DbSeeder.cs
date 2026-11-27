@@ -13,8 +13,12 @@ public static class DbSeeder
 
         const long tenantId = 2;
 
-        var admin = User.Create(tenantId, "admin@billify.com", "Admin@123", "Admin User", "Admin");
-        var member = User.Create(tenantId, "member@test.com", "Member@123", "Sarah Member", "Member");
+        // Demo credentials, stored hashed. Change these in any real deployment:
+        // the plaintext is public in this repository.
+        var admin = User.Create(tenantId, "admin@billify.com",
+            BCrypt.Net.BCrypt.HashPassword("Admin@123"), "Admin User", "Admin");
+        var member = User.Create(tenantId, "member@test.com",
+            BCrypt.Net.BCrypt.HashPassword("Member@123"), "Sarah Member", "Member");
         context.Users.AddRange(admin, member);
         await context.SaveChangesAsync();
 

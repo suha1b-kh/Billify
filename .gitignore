@@ -25,3 +25,8 @@ appsettings.Development.json
 
 # Claude
 .claude/
+.vercel
+.env*
+
+# OMC tooling scratch
+.omc/
